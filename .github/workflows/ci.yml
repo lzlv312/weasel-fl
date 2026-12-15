@@ -46,7 +46,7 @@ jobs:
       - name: Checkout last commit
         uses: actions/checkout@v4
         with:
-          submodules: true
+          submodules: recursive
           fetch-depth: 0
 
       - name: Fetch all tags
@@ -118,11 +118,30 @@ jobs:
           copy .\winsparkle\Release\WinSparkle.dll .\output\Win32\
           copy .\winsparkle\Release\WinSparkle.lib .\lib\
 
-      - name: Get Rime files
-        shell: pwsh
+      - name: Get librime revisions
+        id: rime_rev
+        shell: bash
         run: |
-          $ErrorActionPreference = 'Stop'
-          .\get-rime.ps1 -use dev
+          rev=$(git ls-tree -r HEAD librime rime-plugins | git hash-object --stdin)
+          echo "revisions=$rev" >> "$GITHUB_OUTPUT"
+
+      - name: Cache librime build
+        uses: actions/cache@v4
+        with:
+          path: |
+            librime\build-weasel
+            librime\dist-weasel
+            librime\deps\install
+            librime\deps\googletest\build-weasel
+            librime\deps\leveldb\build-weasel
+            librime\deps\marisa-trie\build-weasel
+            librime\deps\opencc\build-weasel
+            librime\deps\yaml-cpp\build-weasel
+          key: librime-${{ runner.os }}-${{ matrix.variant }}-${{ steps.rime_rev.outputs.revisions }}-${{ hashFiles('patches/*.patch', 'build-rime.bat') }}-boost${{ env.boost_version }}-v1
+
+      - name: Build librime from source
+        shell: cmd
+        run: .\build-rime.bat
 
       - name: Build data
         shell: pwsh

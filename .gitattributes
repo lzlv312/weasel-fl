@@ -1,0 +1,3 @@
+# Keep patch bytes stable for git apply; build-rime.bat needs Windows CRLF.
+*.patch -text
+/build-rime.bat text eol=crlf

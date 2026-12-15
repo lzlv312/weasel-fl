@@ -1,3 +1,19 @@
 [submodule "plum"]
 	path = plum
 	url = https://github.com/rime/plum.git
+[submodule "librime"]
+	path = librime
+	url = https://github.com/rime/librime.git
+[submodule "rime-plugins/lua"]
+	path = rime-plugins/lua
+	url = https://github.com/hchunhui/librime-lua.git
+	ignore = untracked
+[submodule "rime-plugins/lua-thirdparty"]
+	path = rime-plugins/lua-thirdparty
+	url = https://github.com/hchunhui/librime-lua.git
+[submodule "rime-plugins/octagram"]
+	path = rime-plugins/octagram
+	url = https://github.com/lotem/librime-octagram.git
+[submodule "rime-plugins/predict"]
+	path = rime-plugins/predict
+	url = https://github.com/rime/librime-predict.git

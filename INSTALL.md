@@ -2,12 +2,13 @@
 
 ## Preparation
 
-  - Install **Visual Studio 2017** or newer version for *Desktop development in C++*
+  - Install **Visual Studio 2022** or newer for *Desktop development in C++*
     with components *ATL*, *MFC*
 
-  - Install dev tools: `git`, `clang-format(>=18.0.0)`
+  - Install dev tools: `git`, `cmake(>=3.25)`, `python(>=3)`,
+    `clang-format(>=18.0.0)`
 
-  - Download third-party libraries: `boost(>=1.78.0)`
+  - Download third-party libraries: `boost(>=1.83.0)`
 
 Optional:
 
@@ -43,17 +44,35 @@ variables directly in the console, before invocation of `build.bat`:
 set BOOST_ROOT=X:\path\to\boost_N_NN_N
 ```
 
-Get prebuilt librime files(headers, libs, pdb and opencc files) with `get-rime.ps1` in `weasel` source directory
-```cmd
-powershell .\get-rime.ps1 -use dev
+Initialize all nested librime dependencies and pinned plugins:
+
+```batch
+git submodule update --init --recursive
 ```
+
+Build librime and install its headers, libraries, PDBs and OpenCC data into
+the Weasel source tree. Run this in a *Developer Command Prompt* with CMake
+and Python available. The default builds x64 and Win32; pass `x64` or `Win32`
+to build only one architecture.
+
+```batch
+build-rime.bat
+```
+
+`build-rime.bat` applies the local patches in `patches\` and builds Lua,
+Octagram and Predict. It does not reset the librime working tree, so resolve
+any reported patch conflict manually after changing the librime revision.
 
 ### Build
 
 ```batch
 cd weasel
-build.bat all
+build.bat data
+build.bat weasel
 ```
+
+To build Boost, data, Weasel and the installer (including ARM64 targets) in
+one invocation, run `build.bat all` after `build-rime.bat`.
 
 Voila.
 
@@ -61,14 +80,17 @@ Installer will be generated in `output\archives` directory.
 
 ### Alternative: using prebuilt Rime binaries
 
-If you've already got a copy of prebuilt binaries of librime, you can simply
-copy `.dll`s / `.lib`s into `weasel\output` / `weasel\lib` directories
-respectively, then build Weasel without the `all` command line option.
+To download official prebuilt librime 1.18.0 files instead of building the
+patched source, run:
 
-```batch
-build.bat boost data opencc
-build.bat weasel
+```powershell
+powershell .\get-rime.ps1 -use dev -tag 1.18.0
 ```
+
+These binaries do **not** contain the local patches or necessarily the same
+plugin set as `build-rime.bat`. If you already have another compatible prebuilt
+copy, copy its `.dll`s / `.lib`s into `weasel\output` / `weasel\lib` and its
+headers into `weasel\include`, then run `build.bat weasel`.
 
 ### Install and try it live
 
